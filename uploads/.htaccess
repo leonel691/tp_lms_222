@@ -1,0 +1,9 @@
+# uploads/.htaccess — CRITIQUE : empêche l'exécution de fichiers PHP uploadés
+
+<FilesMatch "\.php$">
+    Require all denied
+</FilesMatch>
+
+# Interdire tous les scripts côté serveur
+Options -ExecCGI
+AddHandler cgi-script .php .php3 .php4 .php5 .phtml .pl .py .jsp .asp
