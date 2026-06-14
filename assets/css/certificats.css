@@ -1,0 +1,94 @@
+/* ==========================================================================
+   assets/css/certificats.css — Styles additionnels pour l'étape 8
+   À fusionner dans dashboard.css ou inclure séparément après dashboard.css
+   ========================================================================== */
+
+/* --- Badges de statut --- */
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.badge-success { background: #dcfce7; color: #166534; }
+.badge-info    { background: #dbeafe; color: #1e40af; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+
+/* --- Mini barre de progression dans les tableaux --- */
+.progress-bar-mini {
+    width: 100px;
+    height: 6px;
+    background: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+.progress-bar-mini-fill {
+    height: 100%;
+    background: var(--primary, #4f46e5);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+.progress-label {
+    font-size: 12px;
+    color: var(--text-muted, #6b7280);
+    vertical-align: middle;
+}
+
+/* --- Cartes de certificat (vue étudiant) --- */
+.certificate-card {
+    background: #fff;
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.certificate-card:hover {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+}
+.certificate-card-icon {
+    font-size: 40px;
+    margin-bottom: 8px;
+}
+.certificate-card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-dark, #1f2937);
+    margin-bottom: 4px;
+}
+.certificate-card-meta {
+    font-size: 13px;
+    color: var(--text-muted, #6b7280);
+}
+.certificate-card-code {
+    font-size: 12px;
+    color: var(--text-muted, #6b7280);
+    margin: 8px 0 12px;
+}
+.certificate-card-code code {
+    background: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* --- Utilitaires --- */
+.hidden { display: none !important; }
+.text-muted { color: var(--text-muted, #6b7280); }
+.btn-block { width: 100%; text-align: center; }
+.empty-message {
+    text-align: center;
+    color: var(--text-muted, #6b7280);
+    padding: 32px;
+    font-size: 14px;
+}
+.modal-sm { max-width: 420px; }
