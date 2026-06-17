@@ -1,20 +1,21 @@
 <?php
 // index.php — Point d'entrée, redirection selon rôle
 
-require_once 'config/session.php';
+require_once __DIR__ . '/config/session.php';
+require_once __DIR__ . '/config/constants.php';
+require_once __DIR__ . '/includes/functions.php';
 
 if (!isset($_SESSION['user_id'])) {
-    header('Location: /login.php');
+    header('Location: ' . url('login.php'));
     exit;
 }
 
-// Redirection vers le bon dashboard selon le rôle
 $redirects = [
-    'enseignant' => '/enseignant/dashboard.php',
-    'etudiant'   => '/etudiant/dashboard.php',
-    'promoteur'  => '/promoteur/dashboard.php',
+    'enseignant' => url('enseignant/dashboard.php'),
+    'etudiant'   => url('etudiant/dashboard.php'),
+    'promoteur'  => url('promoteur/dashboard.php'),
 ];
 
 $role = $_SESSION['role'] ?? '';
-header('Location: ' . ($redirects[$role] ?? '/login.php'));
+header('Location: ' . ($redirects[$role] ?? url('login.php')));
 exit;

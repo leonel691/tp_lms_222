@@ -63,11 +63,12 @@ $pageTitle    = $eval['titre'];
 $pageSubtitle = $eval['cours_titre'] . ' › ' . $eval['lecon_titre'];
 $activePage   = 'cours';
 $extraJs      = '/assets/js/evaluation.js';
+$extraCss     = '/assets/css/evaluation.css';
 
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<a href="/etudiant/lecon.php?id=<?= $eval['lecon_id'] ?>" class="btn btn--ghost btn--sm" style="margin-bottom:16px">
+<a href="<?= url('etudiant/lecon.php?id=' . $eval['lecon_id']) ?>" class="btn btn--ghost btn--sm" style="margin-bottom:16px">
   <i class="ti ti-arrow-left"></i> Retour à la leçon
 </a>
 

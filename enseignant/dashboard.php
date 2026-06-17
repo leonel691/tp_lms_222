@@ -80,6 +80,22 @@ $extraJs      = '/assets/js/cours.js';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
+<!-- ── Bannière ──────────────────────────── -->
+<div class="hero-banner hero-banner--enseignant">
+  <div class="hero-banner__content">
+    <h2 class="hero-banner__title">Bonjour, <?= htmlspecialchars($user['prenom']) ?> !</h2>
+    <p class="hero-banner__sub">
+      Vous avez créé <strong><?= $totalCours ?></strong> cours et accompagnez <strong><?= $totalEtudiants ?></strong> étudiant<?= $totalEtudiants > 1 ? 's' : '' ?>.
+    </p>
+  </div>
+  <div class="hero-banner__actions">
+    <button class="btn btn--outline" onclick="openModal('modal_new_cours')">
+      <i class="ti ti-plus"></i> Nouveau cours
+    </button>
+  </div>
+  <img class="hero-banner__img" src="<?= roleHeroImage('enseignant') ?>" alt="">
+</div>
+
 <!-- ── Stats ────────────────────────────── -->
 <div class="stats-grid">
   <div class="stat-card">
@@ -125,7 +141,7 @@ require_once __DIR__ . '/../includes/header.php';
 <div class="section-header">
   <h2 class="section-title">Mes cours récents</h2>
   <div style="display:flex;gap:10px">
-    <a href="/enseignant/cours.php" class="section-action">Voir tout <i class="ti ti-arrow-right"></i></a>
+    <a href="<?= url('enseignant/cours.php') ?>" class="section-action">Voir tout <i class="ti ti-arrow-right"></i></a>
     <button class="btn btn--primary btn--sm" onclick="openModal('modal_new_cours')">
       <i class="ti ti-plus"></i> Nouveau cours
     </button>
@@ -143,13 +159,9 @@ require_once __DIR__ . '/../includes/header.php';
 <?php else: ?>
 <div class="cards-grid" id="cours_grid">
   <?php foreach ($coursList as $cours): ?>
-  <div class="card" onclick="window.location='/enseignant/cours_form.php?id=<?= $cours['id'] ?>'">
-    <div class="card__cover">
-      <?php if ($cours['image_couverture']): ?>
-        <img src="/uploads/covers/<?= htmlspecialchars($cours['image_couverture']) ?>" alt="">
-      <?php else: ?>
-        <i class="ti ti-book" style="font-size:42px;color:var(--role-color);opacity:.4"></i>
-      <?php endif; ?>
+  <div class="card" onclick="window.location=appUrl('/enseignant/cours_form.php?id=<?= $cours['id'] ?>')">
+    <div class="card__cover<?= empty($cours['image_couverture']) ? ' card__cover--default' : '' ?>">
+      <img src="<?= courseCoverUrl($cours['image_couverture'] ?? null, (int)$cours['id']) ?>" alt="<?= htmlspecialchars($cours['titre']) ?>">
       <span class="card__status <?= $cours['statut'] ?>"><?= ucfirst($cours['statut']) ?></span>
     </div>
     <div class="card__body">
@@ -266,7 +278,7 @@ document.getElementById('form_new_cours')?.addEventListener('submit', async func
   if (res.success) {
     closeModal('modal_new_cours');
     showToast('Cours créé avec succès !');
-    setTimeout(() => window.location.href = '/enseignant/cours_form.php?id=' + res.data.id, 900);
+    setTimeout(() => window.location.href = appUrl('/enseignant/cours_form.php?id=' + res.data.id), 900);
   } else {
     showToast(res.message || 'Erreur lors de la création.', 'error');
   }

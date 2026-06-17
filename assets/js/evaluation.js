@@ -31,7 +31,7 @@ document.getElementById('form_qcm')?.addEventListener('submit', async function(e
   btn.innerHTML = '<i class="ti ti-loader-2"></i> Correction en cours…';
 
   // ── Envoi via JSON (et non FormData) ──
-  const res = await fetch('/api/tentatives.php?action=submit', {
+  const res = await fetch(appUrl('/api/tentatives.php?action=submit'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
     body: JSON.stringify({ evaluation_id: EVALUATION_ID, reponses }),
@@ -132,7 +132,7 @@ function afficherResultat(data) {
           ? `<button class="btn btn--primary" onclick="location.reload()"><i class="ti ti-refresh"></i> Réessayer</button>`
           : ''
         }
-        <a href="/etudiant/cours.php?id=${COURS_ID}" class="btn btn--outline">
+        <a href="${(window.BASE_URL||'')}/etudiant/cours.php?id=${COURS_ID}" class="btn btn--outline">
           <i class="ti ti-arrow-left"></i> Retour au cours
         </a>
       </div>

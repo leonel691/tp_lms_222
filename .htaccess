@@ -1,0 +1,13 @@
+# LearnHub LMS — Configuration Apache (XAMPP)
+
+# Bloquer l'accès direct aux dossiers sensibles
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(config|includes|database)/ - [F,L]
+</IfModule>
+
+# Encodage UTF-8
+AddDefaultCharset UTF-8
+
+# Désactiver l'affichage des répertoires
+Options -Indexes

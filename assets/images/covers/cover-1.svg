@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Couverture cours">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4F46E5"/>
+      <stop offset="100%" style="stop-color:#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g1)"/>
+  <circle cx="680" cy="80" r="120" fill="rgba(255,255,255,0.08)"/>
+  <circle cx="120" cy="380" r="90" fill="rgba(255,255,255,0.06)"/>
+  <text x="40" y="200" fill="#fff" font-family="Inter,Arial,sans-serif" font-size="42" font-weight="700">Apprendre</text>
+  <text x="40" y="250" fill="rgba(255,255,255,0.85)" font-family="Inter,Arial,sans-serif" font-size="22">Formation en ligne</text>
+  <path d="M40 300 L120 300 L80 340 Z" fill="rgba(255,255,255,0.3)"/>
+</svg>

@@ -22,7 +22,7 @@ $stmt->execute([$coursId, $user['id']]);
 $cours = $stmt->fetch();
 
 if (!$cours) {
-    header('Location: /enseignant/cours.php');
+    header('Location: ' . url('enseignant/cours.php'));
     exit;
 }
 
@@ -34,7 +34,7 @@ if ($leconId > 0) {
     $lecon = $stmt->fetch();
 
     if (!$lecon) {
-        header('Location: /enseignant/cours_form.php?id=' . $coursId);
+        header('Location: ' . url('enseignant/cours_form.php?id=' . $coursId));
         exit;
     }
 }
@@ -42,12 +42,12 @@ if ($leconId > 0) {
 $pageTitle    = $lecon ? 'Modifier la leçon' : 'Nouvelle leçon';
 $pageSubtitle = $cours['titre'];
 $activePage   = 'cours';
-$extraJs      = '/assets/js/upload.js';
+$extraJsFiles = ['/assets/js/upload.js'];
 
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<a href="/enseignant/cours_form.php?id=<?= $coursId ?>" class="btn btn--ghost btn--sm" style="margin-bottom:16px">
+<a href="<?= url('enseignant/cours_form.php?id=' . $coursId) ?>" class="btn btn--ghost btn--sm" style="margin-bottom:16px">
   <i class="ti ti-arrow-left"></i> Retour au cours
 </a>
 
@@ -112,7 +112,7 @@ require_once __DIR__ . '/../includes/header.php';
       <div class="dropzone" id="dropzone_video">
         <i class="ti ti-cloud-upload"></i>
         <div class="dropzone__title">Cliquez ou déposez un fichier vidéo</div>
-        <div class="dropzone__sub">Formats acceptés : MP4, WebM, OGG · Taille maximale : 200 Mo</div>
+        <div class="dropzone__sub">Formats acceptés : MP4, WebM, OGG · Taille maximale : 38 Mo</div>
       </div>
       <input type="file" id="input_video" accept="video/mp4,video/webm,video/ogg" style="display:none">
 
@@ -126,7 +126,7 @@ require_once __DIR__ . '/../includes/header.php';
 
     <!-- Actions -->
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:24px">
-      <a href="/enseignant/cours_form.php?id=<?= $coursId ?>" class="btn btn--outline">Annuler</a>
+      <a href="<?= url('enseignant/cours_form.php?id=' . $coursId) ?>" class="btn btn--outline">Annuler</a>
       <button type="submit" class="btn btn--primary" id="btn_save_lecon">
         <i class="ti ti-check"></i> <?= $lecon ? 'Enregistrer les modifications' : 'Ajouter la leçon' ?>
       </button>
@@ -139,19 +139,28 @@ require_once __DIR__ . '/../includes/header.php';
     <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">
       Ajoutez un QCM pour valider la compréhension de cette leçon.
     </p>
-    <a href="/enseignant/evaluation_form.php?lecon_id=<?= $lecon['id'] ?>" class="btn btn--outline">
+    <a href="<?= url('enseignant/evaluation_form.php?lecon_id=' . $lecon['id']) ?>" class="btn btn--outline">
       <i class="ti ti-clipboard-check"></i> Gérer l'évaluation
     </a>
   </div>
   <?php endif; ?>
 </div>
 
+<?php
+ob_start();
+?>
 <script>
 // ── Type de média sélectionné ────────────────
 let currentType = document.getElementById('type_media').value || 'pdf';
-let fichierUploadeData = null; // contient { fichier_url, type_media } après upload
+let fichierUploadeData = null;
 
 function selectMediaType(type) {
+  if (currentType !== type) {
+    fichierUploadeData = null;
+    document.getElementById('fichier_url').value = '';
+    document.getElementById('pdf_preview').innerHTML = '';
+    document.getElementById('video_preview').innerHTML = '';
+  }
   currentType = type;
   document.getElementById('type_media').value = type;
   document.querySelectorAll('.media-tab').forEach(t => t.classList.toggle('active', t.dataset.type === type));
@@ -160,7 +169,6 @@ function selectMediaType(type) {
 }
 selectMediaType(currentType);
 
-// ── Aperçu fichier existant (mode édition) ───
 <?php if ($lecon): ?>
 (function() {
   const previewId = '<?= $lecon['type_media'] ?>_preview';
@@ -178,15 +186,17 @@ selectMediaType(currentType);
 })();
 <?php endif; ?>
 
-// ── Drop zones ────────────────────────────────
 initDropZone('dropzone_pdf', 'input_pdf', (file) => handleFileSelected(file, 'pdf'));
 initDropZone('dropzone_video', 'input_video', (file) => handleFileSelected(file, 'video'));
 
 async function handleFileSelected(file, type) {
+  currentType = type;
+  document.getElementById('type_media').value = type;
+  selectMediaType(type);
+
   const action = type === 'pdf' ? 'upload_pdf' : 'upload_video';
   const previewEl = document.getElementById(type + '_preview');
 
-  // Affiche immédiatement un aperçu "en cours"
   previewEl.innerHTML = `
     <div class="file-preview">
       <div class="file-preview__icon ${type}"><i class="ti ti-${type === 'pdf' ? 'file-type-pdf' : 'video'}"></i></div>
@@ -201,7 +211,6 @@ async function handleFileSelected(file, type) {
   if (res.success) {
     fichierUploadeData = res.data;
     document.getElementById('fichier_url').value = res.data.fichier_url;
-
     previewEl.innerHTML = `
       <div class="file-preview">
         <div class="file-preview__icon ${type}"><i class="ti ti-circle-check" style="color:var(--success)"></i></div>
@@ -213,20 +222,16 @@ async function handleFileSelected(file, type) {
           <i class="ti ti-trash"></i>
         </button>
       </div>`;
-
     showToast('Fichier téléchargé avec succès !');
   } else {
     previewEl.innerHTML = '';
     showToast(res.message || 'Erreur lors du téléchargement.', 'error');
   }
-
   document.getElementById(type + '_progress_wrap').style.display = 'none';
 }
 
-// ── Soumission du formulaire ──────────────────
 document.getElementById('form_lecon').addEventListener('submit', async function(e) {
   e.preventDefault();
-
   const titre       = document.getElementById('lecon_titre').value.trim();
   const description = document.getElementById('lecon_description').value.trim();
   const fichierUrl  = document.getElementById('fichier_url').value;
@@ -237,14 +242,13 @@ document.getElementById('form_lecon').addEventListener('submit', async function(
 
   const btn = document.getElementById('btn_save_lecon');
   btn.disabled = true;
-
   const fd = new FormData();
-  fd.append('action',      leconId ? 'update' : 'create');
-  fd.append('titre',       titre);
+  fd.append('action', leconId ? 'update' : 'create');
+  fd.append('titre', titre);
   fd.append('description', description);
-  fd.append('type_media',  currentType);
+  fd.append('type_media', currentType);
   fd.append('fichier_url', fichierUrl);
-  fd.append('cours_id',    document.getElementById('cours_id').value);
+  fd.append('cours_id', document.getElementById('cours_id').value);
   if (leconId) fd.append('id', leconId);
 
   const res = await ajax('/api/lecons.php', 'POST', fd);
@@ -254,10 +258,9 @@ document.getElementById('form_lecon').addEventListener('submit', async function(
     showToast(res.message);
     setTimeout(() => {
       if (!leconId && res.data?.id) {
-        // Rediriger vers l'édition pour pouvoir créer l'évaluation
-        window.location.href = '/enseignant/lecon_form.php?cours_id=<?= $coursId ?>&id=' + res.data.id;
+        window.location.href = appUrl('/enseignant/lecon_form.php?cours_id=<?= $coursId ?>&id=' + res.data.id);
       } else {
-        window.location.href = '/enseignant/cours_form.php?id=<?= $coursId ?>';
+        window.location.href = appUrl('/enseignant/cours_form.php?id=<?= $coursId ?>');
       }
     }, 700);
   } else {
@@ -265,5 +268,6 @@ document.getElementById('form_lecon').addEventListener('submit', async function(
   }
 });
 </script>
-
-<?php require_once __DIR__ . '/../includes/footer.php'; ?>
+<?php
+$pageScripts = ob_get_clean();
+require_once __DIR__ . '/../includes/footer.php';

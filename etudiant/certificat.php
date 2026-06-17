@@ -101,7 +101,23 @@ $dateEmission = (new DateTime($cert['date_emission']))->format('d/m/Y');
             cursor: pointer;
             transition: background 0.15s ease;
         }
-        .btn-print:hover { background: var(--primary-dark); }
+        .btn-print:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        .btn-print-secondary {
+            background: #fff;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-print-secondary:hover { background: #eef2ff; }
 
         .certificate {
             width: 100%;
@@ -242,10 +258,13 @@ $dateEmission = (new DateTime($cert['date_emission']))->format('d/m/Y');
 <body>
 
     <div class="toolbar">
-        <button class="btn-print" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+        <button type="button" class="btn-print-secondary" onclick="window.print()">Imprimer</button>
+        <button type="button" class="btn-print" id="btn_download_pdf" onclick="telechargerPDF()">
+            Télécharger en PDF
+        </button>
     </div>
 
-    <div class="certificate">
+    <div class="certificate" id="certificate_pdf">
         <div class="cert-label">Certificat de réussite</div>
         <div class="cert-title">Certificat</div>
 
@@ -287,5 +306,47 @@ $dateEmission = (new DateTime($cert['date_emission']))->format('d/m/Y');
         </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+    const PDF_FILENAME = 'certificat-<?= preg_replace('/[^a-zA-Z0-9-]/', '', $cert['code_unique']) ?>.pdf';
+
+    async function telechargerPDF() {
+        const btn = document.getElementById('btn_download_pdf');
+        const cert = document.getElementById('certificate_pdf');
+
+        if (!cert) return;
+
+        if (typeof html2pdf === 'undefined') {
+            alert('Bibliothèque PDF indisponible. Utilisez le bouton Imprimer.');
+            return;
+        }
+
+        const label = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Génération du PDF…';
+
+        try {
+            await html2pdf().set({
+                margin: [8, 8, 8, 8],
+                filename: PDF_FILENAME,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: '#ffffff'
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            }).from(cert).save();
+        } catch (err) {
+            console.error(err);
+            alert('Erreur lors de la génération du PDF. Essayez le bouton Imprimer.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = label;
+        }
+    }
+    </script>
 </body>
 </html>

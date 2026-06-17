@@ -70,7 +70,7 @@ async function inscrireAuCours(coursId, btn) {
 
   if (res.success) {
     showToast('Inscription réussie !');
-    setTimeout(() => window.location.href = '/etudiant/cours.php?id=' + coursId, 700);
+    setTimeout(() => window.location.href = appUrl('/etudiant/cours.php?id=' + coursId), 700);
   } else {
     btn.innerHTML = original;
     showToast(res.message || 'Erreur lors de l\'inscription.', 'error');

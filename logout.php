@@ -4,6 +4,8 @@
  */
 
 require_once __DIR__ . '/config/session.php';
+require_once __DIR__ . '/config/constants.php';
+require_once __DIR__ . '/includes/functions.php';
 
 // Vider toutes les variables de session
 $_SESSION = [];
@@ -21,5 +23,5 @@ if (ini_get('session.use_cookies')) {
 // Détruire la session
 session_destroy();
 
-header('Location: /login.php');
+header('Location: ' . url('login.php'));
 exit;

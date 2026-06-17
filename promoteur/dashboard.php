@@ -77,18 +77,19 @@ require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <!-- ── Bannière ──────────────────────────── -->
-<div style="background:linear-gradient(135deg,#7C3AED,#6D28D9);border-radius:var(--radius);padding:28px 32px;margin-bottom:28px;color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px">
-  <div>
-    <h2 style="font-size:22px;font-weight:700;margin-bottom:6px">
-      Bonjour, <?= htmlspecialchars($user['prenom']) ?> !
-    </h2>
-    <p style="opacity:.82;font-size:14px">
+<div class="hero-banner hero-banner--promoteur">
+  <div class="hero-banner__content">
+    <h2 class="hero-banner__title">Bonjour, <?= htmlspecialchars($user['prenom']) ?> !</h2>
+    <p class="hero-banner__sub">
       Vous gérez <strong><?= $totalModules ?></strong> module<?= $totalModules > 1 ? 's' : '' ?> et suivez <strong><?= $totalEtudiants ?></strong> étudiant<?= $totalEtudiants > 1 ? 's' : '' ?>.
     </p>
   </div>
-  <button class="btn btn--outline" style="border-color:rgba(255,255,255,.5);color:#fff" onclick="openModal('modal_new_module')">
-    <i class="ti ti-plus"></i> Nouveau module
-  </button>
+  <div class="hero-banner__actions">
+    <button class="btn btn--outline" onclick="openModal('modal_new_module')">
+      <i class="ti ti-plus"></i> Nouveau module
+    </button>
+  </div>
+  <img class="hero-banner__img" src="<?= roleHeroImage('promoteur') ?>" alt="">
 </div>
 
 <!-- ── Stats ─────────────────────────────── -->
@@ -137,7 +138,7 @@ require_once __DIR__ . '/../includes/header.php';
 <!-- ── Mes modules ────────────────────────── -->
 <div class="section-header">
   <h2 class="section-title">Mes modules</h2>
-  <a href="/promoteur/modules.php" class="section-action">Gérer <i class="ti ti-arrow-right"></i></a>
+  <a href="<?= url('promoteur/modules.php') ?>" class="section-action">Gérer <i class="ti ti-arrow-right"></i></a>
 </div>
 
 <?php if (empty($modulesList)): ?>
@@ -151,9 +152,9 @@ require_once __DIR__ . '/../includes/header.php';
 <?php else: ?>
 <div class="cards-grid" style="margin-bottom:28px">
   <?php foreach ($modulesList as $m): ?>
-  <div class="card" onclick="window.location='/promoteur/module_form.php?id=<?= $m['id'] ?>'">
-    <div class="card__cover" style="background:linear-gradient(135deg,#F5F3FF,#EDE9FE)">
-      <i class="ti ti-stack" style="font-size:42px;color:#7C3AED;opacity:.5"></i>
+  <div class="card" onclick="window.location=appUrl('/promoteur/module_form.php?id=<?= $m['id'] ?>')">
+    <div class="card__cover<?= empty($m['image_couverture']) ? ' card__cover--default' : '' ?>">
+      <img src="<?= moduleCoverUrl($m['image_couverture'] ?? null, (int)$m['id']) ?>" alt="<?= htmlspecialchars($m['titre']) ?>">
       <?php if ($m['actif']): ?>
         <span class="card__status publie">Actif</span>
       <?php else: ?>
@@ -177,7 +178,7 @@ require_once __DIR__ . '/../includes/header.php';
 <!-- ── Étudiants récents ───────────────────── -->
 <div class="section-header">
   <h2 class="section-title">Étudiants récents</h2>
-  <a href="/promoteur/etudiants.php" class="section-action">Voir tout <i class="ti ti-arrow-right"></i></a>
+  <a href="<?= url('promoteur/etudiants.php') ?>" class="section-action">Voir tout <i class="ti ti-arrow-right"></i></a>
 </div>
 
 <div class="table-wrap">
@@ -209,19 +210,8 @@ require_once __DIR__ . '/../includes/header.php';
         <td style="color:var(--text-muted)"><?= htmlspecialchars($e['email']) ?></td>
         <td><?= htmlspecialchars($e['module_titre']) ?></td>
         <td>
-          <?php
-          $badgeClass = match($e['statut']) {
-            'valide'   => 'badge--success',
-            'echoue'   => 'badge--danger',
-            default    => 'badge--info',
-          };
-          $badgeLabel = match($e['statut']) {
-            'valide'   => 'Validé',
-            'echoue'   => 'Échoué',
-            default    => 'En cours',
-          };
-          ?>
-          <span class="badge <?= $badgeClass ?>"><?= $badgeLabel ?></span>
+          <?php $badgeInfo = statutModuleBadge($e['statut']); ?>
+          <span class="badge <?= $badgeInfo['class'] ?>"><?= $badgeInfo['label'] ?></span>
         </td>
         <td style="color:var(--text-muted);font-size:12px"><?= date('d/m/Y', strtotime($e['date_inscription'])) ?></td>
         <td>
@@ -280,7 +270,7 @@ document.getElementById('form_new_module')?.addEventListener('submit', async fun
   if (res.success) {
     closeModal('modal_new_module');
     showToast('Module créé !');
-    setTimeout(() => window.location.href = '/promoteur/module_form.php?id=' + res.data.id, 900);
+    setTimeout(() => window.location.href = appUrl('/promoteur/module_form.php?id=' + res.data.id), 900);
   } else {
     showToast(res.message || 'Erreur.', 'error');
   }

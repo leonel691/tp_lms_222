@@ -1,0 +1,60 @@
+/* assets/css/lecon.css — Compléments pour la lecture de leçons (PDF/vidéo) */
+
+.lecon-viewer__pdf-wrap {
+  background: #f3f4f6;
+  min-height: 520px;
+}
+
+.lecon-viewer__pdf {
+  width: 100%;
+  min-height: 520px;
+  border: none;
+  background: #f3f4f6;
+  display: block;
+}
+
+.lecon-viewer__pdf-actions {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--white);
+}
+
+.lecon-viewer__video-wrap {
+  background: #000;
+  line-height: 0;
+}
+
+.lecon-viewer__video {
+  width: 100%;
+  max-height: none;
+  background: #000;
+  display: block;
+}
+
+.lecon-viewer__video-wrap .plyr {
+  border-radius: 0;
+}
+
+.lecon-viewer__empty {
+  text-align: center;
+  padding: 80px 24px;
+  color: var(--text-muted);
+  background: #f9fafb;
+}
+
+.lecon-viewer__empty i {
+  font-size: 48px;
+  opacity: .4;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.lecon-sidebar-item.done .lecon-sidebar-item__num::before {
+  content: '✓';
+}
+
+@media (max-width: 768px) {
+  .lecon-viewer__pdf,
+  .lecon-viewer__pdf-wrap { min-height: 360px; }
+}
+

@@ -49,14 +49,26 @@ switch ($action) {
         $titre       = sanitize($_POST['titre'] ?? '');
         $description = sanitize($_POST['description'] ?? '');
         $typeMedia   = $_POST['type_media'] ?? '';
-        $fichierUrl  = sanitize($_POST['fichier_url'] ?? '');
+        $fichierUrl  = basename($_POST['fichier_url'] ?? '');
 
         if (!verifierProprietaireCours($db, $coursId, $userId)) {
             jsonResponse(false, null, 'Cours introuvable ou accès refusé.');
         }
-        if (empty($titre))                                  jsonResponse(false, null, 'Le titre est obligatoire.');
-        if (!in_array($typeMedia, ['pdf', 'video'], true))   jsonResponse(false, null, 'Type de média invalide.');
-        if (empty($fichierUrl))                             jsonResponse(false, null, 'Fichier manquant. Uploadez d\'abord le fichier.');
+        if (empty($titre)) jsonResponse(false, null, 'Le titre est obligatoire.');
+        if (empty($fichierUrl)) jsonResponse(false, null, 'Fichier manquant. Uploadez d\'abord le fichier.');
+
+        $detected = detectMediaTypeFromFilename($fichierUrl);
+        if ($detected) {
+            $typeMedia = $detected;
+        }
+        if (!in_array($typeMedia, ['pdf', 'video'], true)) {
+            jsonResponse(false, null, 'Type de média invalide.');
+        }
+
+        $filePath = ($typeMedia === 'pdf' ? PDF_PATH : VIDEO_PATH) . $fichierUrl;
+        if (!is_file($filePath)) {
+            jsonResponse(false, null, 'Fichier introuvable sur le serveur. Ré-uploadez le fichier.');
+        }
 
         // Déterminer l'ordre (dernière position + 1)
         $stmt = $db->prepare("SELECT COALESCE(MAX(ordre), 0) + 1 FROM lecons WHERE cours_id = ?");
@@ -84,21 +96,33 @@ switch ($action) {
         if (!$lecon) jsonResponse(false, null, 'Leçon introuvable ou accès refusé.');
         if (empty($titre)) jsonResponse(false, null, 'Le titre est obligatoire.');
 
-        // Si un nouveau fichier a été uploadé, le remplacer
-        $nouveauFichier = sanitize($_POST['fichier_url'] ?? '');
+        $typeMedia      = $_POST['type_media'] ?? $lecon['type_media'];
+        $nouveauFichier = basename($_POST['fichier_url'] ?? '');
+
+        if ($nouveauFichier !== '') {
+            $detected = detectMediaTypeFromFilename($nouveauFichier);
+            if ($detected) $typeMedia = $detected;
+        }
+        if (!in_array($typeMedia, ['pdf', 'video'], true)) {
+            jsonResponse(false, null, 'Type de média invalide.');
+        }
+
         if (!empty($nouveauFichier) && $nouveauFichier !== $lecon['fichier_url']) {
-            // Supprimer l'ancien fichier
+            $newPath = ($typeMedia === 'pdf' ? PDF_PATH : VIDEO_PATH) . $nouveauFichier;
+            if (!is_file($newPath)) {
+                jsonResponse(false, null, 'Fichier introuvable. Ré-uploadez le fichier.');
+            }
             $dir = $lecon['type_media'] === 'pdf' ? PDF_PATH : VIDEO_PATH;
             $oldPath = $dir . $lecon['fichier_url'];
             if (file_exists($oldPath)) @unlink($oldPath);
 
             $stmt = $db->prepare("
-                UPDATE lecons SET titre = ?, description = ?, fichier_url = ? WHERE id = ?
+                UPDATE lecons SET titre = ?, description = ?, type_media = ?, fichier_url = ? WHERE id = ?
             ");
-            $stmt->execute([$titre, $description, $nouveauFichier, $id]);
+            $stmt->execute([$titre, $description, $typeMedia, $nouveauFichier, $id]);
         } else {
-            $stmt = $db->prepare("UPDATE lecons SET titre = ?, description = ? WHERE id = ?");
-            $stmt->execute([$titre, $description, $id]);
+            $stmt = $db->prepare("UPDATE lecons SET titre = ?, description = ?, type_media = ? WHERE id = ?");
+            $stmt->execute([$titre, $description, $typeMedia, $id]);
         }
 
         jsonResponse(true, null, 'Leçon mise à jour.');

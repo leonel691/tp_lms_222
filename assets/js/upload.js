@@ -21,7 +21,8 @@ function uploadFichier(file, action, extraData = {}, onProgress = null) {
     }
 
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api/upload.php');
+    const uploadUrl = appUrl('/api/upload.php');
+    xhr.open('POST', uploadUrl);
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
 
     // Suivi de la progression
@@ -33,14 +34,21 @@ function uploadFichier(file, action, extraData = {}, onProgress = null) {
     });
 
     xhr.onload = () => {
+      if (xhr.status === 413) {
+        resolve({ success: false, message: 'Fichier trop volumineux (max 38 Mo pour les vidéos, 20 Mo pour les PDF).' });
+        return;
+      }
       try {
         resolve(JSON.parse(xhr.responseText));
       } catch {
-        resolve({ success: false, message: 'Réponse serveur invalide.' });
+        const msg = xhr.status >= 500
+          ? 'Erreur serveur pendant l\'upload. Vérifiez que MySQL est démarré.'
+          : 'Réponse serveur invalide.';
+        resolve({ success: false, message: msg });
       }
     };
 
-    xhr.onerror = () => resolve({ success: false, message: 'Erreur réseau pendant l\'upload.' });
+    xhr.onerror = () => resolve({ success: false, message: 'Erreur réseau pendant l\'upload. Vérifiez votre connexion et la taille du fichier.' });
 
     xhr.send(formData);
   });

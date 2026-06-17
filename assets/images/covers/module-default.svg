@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Module">
+  <defs>
+    <linearGradient id="gm" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5B21B6"/>
+      <stop offset="100%" style="stop-color:#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#gm)"/>
+  <rect x="480" y="100" width="80" height="80" rx="8" fill="rgba(255,255,255,0.2)"/>
+  <rect x="570" y="100" width="80" height="80" rx="8" fill="rgba(255,255,255,0.15)"/>
+  <rect x="480" y="190" width="80" height="80" rx="8" fill="rgba(255,255,255,0.15)"/>
+  <rect x="570" y="190" width="80" height="80" rx="8" fill="rgba(255,255,255,0.2)"/>
+  <text x="40" y="200" fill="#fff" font-family="Inter,Arial,sans-serif" font-size="38" font-weight="700">Module</text>
+  <text x="40" y="245" fill="rgba(255,255,255,0.85)" font-family="Inter,Arial,sans-serif" font-size="20">Parcours complet</text>
+</svg>

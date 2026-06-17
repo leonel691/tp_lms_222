@@ -6,7 +6,7 @@ async function chargerCertificats() {
     const grid = document.getElementById('certificats-grid');
     const emptyMessage = document.getElementById('empty-message');
 
-    const res = await ajax('../api/certificats.php?action=mes_certificats', 'GET');
+    const res = await ajax('/api/certificats.php?action=mes_certificats', 'GET');
 
     if (!res.success || res.data.length === 0) {
         emptyMessage.classList.remove('hidden');
@@ -26,7 +26,7 @@ async function chargerCertificats() {
             <p class="certificate-card-meta">Émis le ${date}</p>
             ${c.note_finale !== null ? `<p class="certificate-card-meta">Note finale : <strong>${c.note_finale}%</strong></p>` : ''}
             <p class="certificate-card-code">Code : <code>${c.code_unique}</code></p>
-            <a href="certificat.php?code=${c.code_unique}" target="_blank" class="btn btn-primary btn-block">
+            <a href="${appUrl('/etudiant/certificat.php?code=' + c.code_unique)}" target="_blank" class="btn btn--primary btn-block">
                 Voir / Imprimer le certificat
             </a>
         `;

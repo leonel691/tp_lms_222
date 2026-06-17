@@ -45,7 +45,7 @@ switch ($action) {
         }
 
         // Régénérer l'ID de session après connexion (protection fixation)
-        session_regenerate_id(true);
+        session_regenerate_id(false);
 
         // Stocker les infos en session
         $_SESSION['user_id'] = $user['id'];
@@ -57,13 +57,13 @@ switch ($action) {
 
         // Définir la redirection selon le rôle
         $redirects = [
-            'enseignant' => '/enseignant/dashboard.php',
-            'etudiant'   => '/etudiant/dashboard.php',
-            'promoteur'  => '/promoteur/dashboard.php',
+            'enseignant' => url('enseignant/dashboard.php'),
+            'etudiant'   => url('etudiant/dashboard.php'),
+            'promoteur'  => url('promoteur/dashboard.php'),
         ];
 
         jsonResponse(true, [
-            'redirect' => $redirects[$user['role']] ?? '/',
+            'redirect' => $redirects[$user['role']] ?? url(),
             'role'     => $user['role'],
             'prenom'   => $user['prenom'],
         ], 'Connexion réussie.');
@@ -123,7 +123,7 @@ switch ($action) {
         $newId = $db->lastInsertId();
 
         // Connecter automatiquement après inscription
-        session_regenerate_id(true);
+        session_regenerate_id(false);
         $_SESSION['user_id'] = $newId;
         $_SESSION['nom']     = $nom;
         $_SESSION['prenom']  = $prenom;
@@ -132,13 +132,13 @@ switch ($action) {
         $_SESSION['created'] = time();
 
         $redirects = [
-            'enseignant' => '/enseignant/dashboard.php',
-            'etudiant'   => '/etudiant/dashboard.php',
-            'promoteur'  => '/promoteur/dashboard.php',
+            'enseignant' => url('enseignant/dashboard.php'),
+            'etudiant'   => url('etudiant/dashboard.php'),
+            'promoteur'  => url('promoteur/dashboard.php'),
         ];
 
         jsonResponse(true, [
-            'redirect' => $redirects[$role] ?? '/',
+            'redirect' => $redirects[$role] ?? url(),
             'role'     => $role,
             'prenom'   => $prenom,
         ], 'Compte créé avec succès.');
@@ -148,6 +148,7 @@ switch ($action) {
     // VÉRIFICATION DE SESSION (pour SPA-like)
     // ─────────────────────────────────────────
     case 'check_session':
+        refreshUserSession();
         if (isset($_SESSION['user_id'])) {
             jsonResponse(true, [
                 'user_id' => $_SESSION['user_id'],

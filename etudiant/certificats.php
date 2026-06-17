@@ -1,30 +1,30 @@
 <?php
 /**
- * etudiant/certificats.php — Liste des certificats obtenus par l'étudiant
+ * etudiant/certificats.php — Liste des certificats obtenus
  */
 
-require_once '../includes/auth.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/auth.php';
+
 requireAuth('etudiant');
 
 $pageTitle  = 'Mes certificats';
 $activePage = 'certificats';
+$extraCss   = '/assets/css/certificats.css';
+$extraJs    = '/assets/js/mes_certificats.js';
 
-require_once '../includes/header.php';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="page-header">
-    <h1>Mes certificats</h1>
-    <p class="page-subtitle">Téléchargez ou imprimez les certificats obtenus pour vos modules validés.</p>
+<div class="section-header">
+  <h2 class="section-title">Mes certificats</h2>
 </div>
 
-<div id="certificats-grid" class="cards-grid">
-    <!-- Rempli dynamiquement -->
-</div>
+<div id="certificats-grid" class="cards-grid"></div>
 
 <p id="empty-message" class="empty-message hidden">
-    Vous n'avez pas encore de certificat. Continuez vos cours pour valider un module !
+  Vous n'avez pas encore de certificat. Validez tous les cours d'un module pour en obtenir un !
 </p>
 
-<script src="../assets/js/mes_certificats.js"></script>
-
-<?php require_once '../includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

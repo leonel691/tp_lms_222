@@ -79,18 +79,19 @@ require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <!-- ── Bannière de bienvenue ─────────────── -->
-<div style="background:linear-gradient(135deg,#0891B2,#0E7490);border-radius:var(--radius);padding:28px 32px;margin-bottom:28px;color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px">
-  <div>
-    <h2 style="font-size:22px;font-weight:700;margin-bottom:6px">
-      Bonjour, <?= htmlspecialchars($user['prenom']) ?> !
-    </h2>
-    <p style="opacity:.82;font-size:14px">
+<div class="hero-banner hero-banner--etudiant">
+  <div class="hero-banner__content">
+    <h2 class="hero-banner__title">Bonjour, <?= htmlspecialchars($user['prenom']) ?> !</h2>
+    <p class="hero-banner__sub">
       Vous avez complété <strong><?= $progressionGlobale ?>%</strong> de votre parcours d'apprentissage.
     </p>
   </div>
-  <a href="/etudiant/catalogue.php" class="btn btn--outline" style="border-color:rgba(255,255,255,.5);color:#fff">
-    <i class="ti ti-search"></i> Explorer les cours
-  </a>
+  <div class="hero-banner__actions">
+    <a href="<?= url('etudiant/catalogue.php') ?>" class="btn btn--outline">
+      <i class="ti ti-search"></i> Explorer les cours
+    </a>
+  </div>
+  <img class="hero-banner__img" src="<?= roleHeroImage('etudiant') ?>" alt="">
 </div>
 
 <!-- ── Stats ─────────────────────────────── -->
@@ -139,27 +140,23 @@ require_once __DIR__ . '/../includes/header.php';
 <!-- ── Mes cours en cours ─────────────────── -->
 <div class="section-header">
   <h2 class="section-title">Mes cours</h2>
-  <a href="/etudiant/cours.php" class="section-action">Voir tout <i class="ti ti-arrow-right"></i></a>
+  <a href="<?= url('etudiant/cours.php') ?>" class="section-action">Voir tout <i class="ti ti-arrow-right"></i></a>
 </div>
 
 <?php if (empty($mesCours)): ?>
 <div style="text-align:center;padding:60px 20px;background:var(--white);border:1px dashed var(--border);border-radius:var(--radius);margin-bottom:28px">
   <i class="ti ti-books" style="font-size:40px;color:var(--text-hint)"></i>
   <p style="margin-top:12px;color:var(--text-muted)">Vous n'êtes inscrit à aucun cours.</p>
-  <a href="/etudiant/catalogue.php" class="btn btn--primary" style="margin-top:16px">
+  <a href="<?= url('etudiant/catalogue.php') ?>" class="btn btn--primary" style="margin-top:16px">
     <i class="ti ti-search"></i> Parcourir le catalogue
   </a>
 </div>
 <?php else: ?>
 <div class="cards-grid">
   <?php foreach ($mesCours as $cours): ?>
-  <div class="card" onclick="window.location='/etudiant/cours.php?id=<?= $cours['id'] ?>'">
-    <div class="card__cover">
-      <?php if ($cours['image_couverture']): ?>
-        <img src="/uploads/covers/<?= htmlspecialchars($cours['image_couverture']) ?>" alt="">
-      <?php else: ?>
-        <i class="ti ti-book" style="font-size:42px;color:var(--role-color);opacity:.4"></i>
-      <?php endif; ?>
+  <div class="card" onclick="window.location=appUrl('/etudiant/cours.php?id=<?= $cours['id'] ?>')">
+    <div class="card__cover<?= empty($cours['image_couverture']) ? ' card__cover--default' : '' ?>">
+      <img src="<?= courseCoverUrl($cours['image_couverture'] ?? null, (int)$cours['id']) ?>" alt="<?= htmlspecialchars($cours['titre']) ?>">
     </div>
     <div class="card__body">
       <div class="card__title"><?= htmlspecialchars($cours['titre']) ?></div>

@@ -55,7 +55,7 @@ $activePage   = 'evaluations';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<a href="/enseignant/lecon_form.php?cours_id=<?= $lecon['cours_id'] ?>&id=<?= $leconId ?>" class="btn btn--ghost btn--sm" style="margin-bottom:16px">
+<a href="<?= url('enseignant/lecon_form.php?cours_id=' . $lecon['cours_id'] . '&id=' . $leconId) ?>" class="btn btn--ghost btn--sm" style="margin-bottom:16px">
   <i class="ti ti-arrow-left"></i> Retour à la leçon
 </a>
 
@@ -281,7 +281,7 @@ async function enregistrerEvaluation() {
   const btn = document.getElementById('btn_save_eval');
   btn.disabled = true;
 
-  const res = await fetch('/api/evaluations.php?action=save', {
+  const res = await fetch(appUrl('/api/evaluations.php?action=save'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
     body: JSON.stringify(data),

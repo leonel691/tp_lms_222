@@ -6,7 +6,7 @@
 </div><!-- /.page-content -->
 </main><!-- /.main -->
 
-<script src="/assets/js/ajax.js"></script>
+<script src="<?= url('assets/js/ajax.js') ?>"></script>
 <script>
 // ── Hamburger menu (mobile) ───────────────
 document.getElementById('hamburger_btn')?.addEventListener('click', () => {
@@ -44,7 +44,15 @@ document.addEventListener('click', e => {
 });
 </script>
 <?php if (isset($extraJs)): ?>
-<script src="<?= $extraJs ?>"></script>
+<script src="<?= url(ltrim($extraJs, '/')) ?>"></script>
+<?php endif; ?>
+<?php if (!empty($extraJsFiles) && is_array($extraJsFiles)): ?>
+<?php foreach ($extraJsFiles as $jsFile): ?>
+<script src="<?= str_starts_with($jsFile, 'http') ? $jsFile : url(ltrim($jsFile, '/')) ?>"></script>
+<?php endforeach; ?>
+<?php endif; ?>
+<?php if (!empty($pageScripts)): ?>
+<?= $pageScripts ?>
 <?php endif; ?>
 </body>
 </html>

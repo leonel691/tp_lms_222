@@ -5,15 +5,16 @@
  */
 
 require_once __DIR__ . '/config/session.php';
+require_once __DIR__ . '/config/constants.php';
+require_once __DIR__ . '/includes/functions.php';
 
-// Rediriger si déjà connecté
 if (isset($_SESSION['user_id'])) {
     $redirects = [
-        'enseignant' => '/enseignant/dashboard.php',
-        'etudiant'   => '/etudiant/dashboard.php',
-        'promoteur'  => '/promoteur/dashboard.php',
+        'enseignant' => url('enseignant/dashboard.php'),
+        'etudiant'   => url('etudiant/dashboard.php'),
+        'promoteur'  => url('promoteur/dashboard.php'),
     ];
-    header('Location: ' . ($redirects[$_SESSION['role']] ?? '/'));
+    header('Location: ' . ($redirects[$_SESSION['role']] ?? url()));
     exit;
 }
 ?>
@@ -26,7 +27,8 @@ if (isset($_SESSION['user_id'])) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-  <link rel="stylesheet" href="/assets/css/auth.css">
+  <link rel="stylesheet" href="<?= url('assets/css/auth.css') ?>">
+  <link rel="stylesheet" href="<?= url('assets/css/visuals.css') ?>">
 </head>
 <body>
 
@@ -39,6 +41,7 @@ if (isset($_SESSION['user_id'])) {
     <p class="auth-brand__sub">
       La plateforme de formation en ligne pensée pour les enseignants, étudiants et promoteurs.
     </p>
+    <img class="auth-brand__illustration" src="<?= assetImg('auth-illustration.svg') ?>" alt="">
     <div class="auth-brand__stats">
       <div class="stat">
         <div class="stat__value">500+</div>
@@ -120,13 +123,14 @@ if (isset($_SESSION['user_id'])) {
 
     <div class="auth-link">
       Pas encore de compte ?
-      <a href="/register.php">Créer un compte</a>
+      <a href="<?= url('register.php') ?>">Créer un compte</a>
     </div>
   </div>
 
 </div>
 
-<script src="/assets/js/ajax.js"></script>
-<script src="/assets/js/auth.js"></script>
+<script>window.BASE_URL = <?= json_encode(BASE_URL) ?>;</script>
+<script src="<?= url('assets/js/ajax.js') ?>"></script>
+<script src="<?= url('assets/js/auth.js') ?>"></script>
 </body>
 </html>

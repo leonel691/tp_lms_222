@@ -27,7 +27,7 @@ selectModule.addEventListener('change', () => {
 
 /** Charge la liste des étudiants éligibles pour un module */
 async function chargerEligibles(moduleId) {
-    const res = await ajax(`../api/certificats.php?action=eligibles&module_id=${moduleId}`, 'GET');
+    const res = await ajax(`/api/certificats.php?action=eligibles&module_id=${moduleId}`, 'GET');
 
     if (!res.success) {
         showToast(res.message || 'Erreur de chargement.', 'error');
@@ -52,13 +52,13 @@ async function chargerEligibles(moduleId) {
         let actionCell;
 
         if (e.certificat_emis) {
-            statutBadge = `<span class="badge badge-success">Certificat émis</span>`;
-            actionCell = `<a href="../etudiant/certificat.php?code=${e.certificat_code}" target="_blank" class="btn btn-sm btn-secondary">Voir</a>`;
+            statutBadge = `<span class="badge badge--success">Certificat émis</span>`;
+            actionCell = `<a href="${appUrl('/etudiant/certificat.php?code=' + e.certificat_code)}" target="_blank" class="btn btn--sm btn--outline">Voir</a>`;
         } else if (e.eligible) {
-            statutBadge = `<span class="badge badge-info">Éligible</span>`;
-            actionCell = `<button class="btn btn-sm btn-primary" onclick="confirmerGeneration(${e.etudiant_id}, '${escapeHtml(e.prenom + ' ' + e.nom)}')">Émettre</button>`;
+            statutBadge = `<span class="badge badge--info">Éligible</span>`;
+            actionCell = `<button class="btn btn--sm btn--primary" onclick="confirmerGeneration(${e.etudiant_id}, '${escapeHtml(e.prenom + ' ' + e.nom)}')">Émettre</button>`;
         } else {
-            statutBadge = `<span class="badge badge-warning">En cours (${e.progression}%)</span>`;
+            statutBadge = `<span class="badge badge--warning">En cours (${e.progression}%)</span>`;
             actionCell = `<span class="text-muted">—</span>`;
         }
 
@@ -81,7 +81,7 @@ async function chargerEligibles(moduleId) {
 
 /** Charge la liste des certificats déjà émis pour un module */
 async function chargerEmis(moduleId) {
-    const res = await ajax(`../api/certificats.php?action=liste_module&module_id=${moduleId}`, 'GET');
+    const res = await ajax(`/api/certificats.php?action=liste_module&module_id=${moduleId}`, 'GET');
 
     if (!res.success) return;
 
@@ -120,7 +120,7 @@ btnConfirm.addEventListener('click', async () => {
     btnConfirm.disabled = true;
     btnConfirm.textContent = 'Émission...';
 
-    const res = await ajax('../api/certificats.php?action=generer', 'POST', {
+    const res = await ajax('/api/certificats.php?action=generer', 'POST', {
         module_id: currentModuleId,
         etudiant_id: pendingEtudiantId
     });
@@ -139,6 +139,11 @@ btnConfirm.addEventListener('click', async () => {
 
     pendingEtudiantId = null;
 });
+
+if (window.PRESELECTED_MODULE && selectModule) {
+    selectModule.value = String(window.PRESELECTED_MODULE);
+    selectModule.dispatchEvent(new Event('change'));
+}
 
 /** Échappe le HTML pour éviter les injections XSS dans le DOM */
 function escapeHtml(str) {

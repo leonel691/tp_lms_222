@@ -1,0 +1,18 @@
+/* assets/css/evaluation.css — Compléments pour les pages QCM */
+
+#resultat_container {
+  display: none;
+  margin-bottom: 28px;
+}
+
+.qcm-timer {
+  font-size: 13px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qcm-timer i {
+  color: var(--role-color);
+}

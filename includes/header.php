@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/auth.php';
+refreshUserSession();
 $user = currentUser();
 
 // Initiale pour l'avatar
@@ -14,23 +15,23 @@ $initiale = strtoupper(mb_substr($user['prenom'], 0, 1) . mb_substr($user['nom']
 // Menus par rôle
 $menus = [
   'enseignant' => [
-    ['icon' => 'ti-home',       'label' => 'Tableau de bord',  'href' => '/enseignant/dashboard.php',        'key' => 'dashboard'],
-    ['icon' => 'ti-book',       'label' => 'Mes cours',        'href' => '/enseignant/cours.php',            'key' => 'cours'],
-    ['icon' => 'ti-circle-plus','label' => 'Nouveau cours',    'href' => '/enseignant/cours_form.php',       'key' => 'cours_form'],
-    ['icon' => 'ti-file-text',  'label' => 'Leçons',           'href' => '/enseignant/cours.php',            'key' => 'lecons'],
-    ['icon' => 'ti-clipboard-check','label' => 'Évaluations', 'href' => '/enseignant/cours.php',            'key' => 'evaluations'],
+    ['icon' => 'ti-home',       'label' => 'Tableau de bord',  'href' => url('enseignant/dashboard.php'),        'key' => 'dashboard'],
+    ['icon' => 'ti-book',       'label' => 'Mes cours',        'href' => url('enseignant/cours.php'),            'key' => 'cours'],
+    ['icon' => 'ti-circle-plus','label' => 'Nouveau cours',    'href' => url('enseignant/cours_form.php?new=1'),       'key' => 'cours_form'],
+    ['icon' => 'ti-file-text',  'label' => 'Leçons',           'href' => url('enseignant/lecons.php'),               'key' => 'lecons'],
+    ['icon' => 'ti-clipboard-check','label' => 'Évaluations', 'href' => url('enseignant/evaluations.php'),          'key' => 'evaluations'],
   ],
   'etudiant' => [
-    ['icon' => 'ti-home',       'label' => 'Tableau de bord',  'href' => '/etudiant/dashboard.php',         'key' => 'dashboard'],
-    ['icon' => 'ti-books',      'label' => 'Catalogue',        'href' => '/etudiant/catalogue.php',         'key' => 'catalogue'],
-    ['icon' => 'ti-player-play','label' => 'Mes cours',        'href' => '/etudiant/cours.php',             'key' => 'cours'],
-    ['icon' => 'ti-award',      'label' => 'Mes certificats',  'href' => '/etudiant/certificats.php',       'key' => 'certificats'],
+    ['icon' => 'ti-home',       'label' => 'Tableau de bord',  'href' => url('etudiant/dashboard.php'),         'key' => 'dashboard'],
+    ['icon' => 'ti-books',      'label' => 'Catalogue',        'href' => url('etudiant/catalogue.php'),         'key' => 'catalogue'],
+    ['icon' => 'ti-player-play','label' => 'Mes cours',        'href' => url('etudiant/cours.php'),             'key' => 'cours'],
+    ['icon' => 'ti-award',      'label' => 'Mes certificats',  'href' => url('etudiant/certificats.php'),       'key' => 'certificats'],
   ],
   'promoteur' => [
-    ['icon' => 'ti-home',       'label' => 'Tableau de bord',  'href' => '/promoteur/dashboard.php',        'key' => 'dashboard'],
-    ['icon' => 'ti-stack',      'label' => 'Modules',          'href' => '/promoteur/modules.php',          'key' => 'modules'],
-    ['icon' => 'ti-users',      'label' => 'Étudiants',        'href' => '/promoteur/etudiants.php',        'key' => 'etudiants'],
-    ['icon' => 'ti-certificate','label' => 'Certificats',      'href' => '/promoteur/certificats.php',      'key' => 'certificats'],
+    ['icon' => 'ti-home',       'label' => 'Tableau de bord',  'href' => url('promoteur/dashboard.php'),        'key' => 'dashboard'],
+    ['icon' => 'ti-stack',      'label' => 'Modules',          'href' => url('promoteur/modules.php'),          'key' => 'modules'],
+    ['icon' => 'ti-users',      'label' => 'Étudiants',        'href' => url('promoteur/etudiants.php'),        'key' => 'etudiants'],
+    ['icon' => 'ti-certificate','label' => 'Certificats',      'href' => url('promoteur/certificats.php'),      'key' => 'certificats'],
   ],
 ];
 
@@ -59,8 +60,13 @@ $roleLabel = $roleLabels[$user['role']] ?? $user['role'];
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-  <link rel="stylesheet" href="/assets/css/dashboard.css">
+  <link rel="stylesheet" href="<?= url('assets/css/dashboard.css') ?>">
+  <link rel="stylesheet" href="<?= url('assets/css/visuals.css') ?>">
+  <?php if (!empty($extraCss)): ?>
+  <link rel="stylesheet" href="<?= url(ltrim($extraCss, '/')) ?>">
+  <?php endif; ?>
   <style>:root { --role-color: <?= $roleColor ?>; --role-light: <?= $roleColor ?>18; --role-dark: <?= $roleColor ?>; }</style>
+  <script>window.BASE_URL = <?= json_encode(BASE_URL) ?>;</script>
 </head>
 <body>
 
@@ -70,8 +76,8 @@ $roleLabel = $roleLabels[$user['role']] ?? $user['role'];
 <!-- ── Sidebar ─────────────────────────── -->
 <aside class="sidebar" id="sidebar">
 
-  <a href="/" class="sidebar__logo">
-    <div class="sidebar__logo-mark">L</div>
+  <a href="<?= url() ?>" class="sidebar__logo">
+    <div class="sidebar__logo-mark"><img src="<?= assetImg('logo.svg') ?>" alt="LearnHub"></div>
     <div class="sidebar__logo-text">Learn<span>Hub</span></div>
   </a>
 
@@ -91,13 +97,13 @@ $roleLabel = $roleLabels[$user['role']] ?? $user['role'];
   </nav>
 
   <div class="sidebar__footer">
-    <div class="sidebar__user" onclick="window.location='/profil.php'">
+    <div class="sidebar__user" onclick="window.location=appUrl('/profil.php')">
       <div class="avatar"><?= $initiale ?></div>
       <div class="sidebar__user-info">
         <div class="sidebar__user-name"><?= htmlspecialchars($user['prenom'] . ' ' . $user['nom']) ?></div>
         <div class="sidebar__user-role"><?= $roleLabel ?></div>
       </div>
-      <a href="/logout.php" class="btn-logout" title="Se déconnecter" onclick="event.stopPropagation()">
+      <a href="<?= url('logout.php') ?>" class="btn-logout" title="Se déconnecter" onclick="event.stopPropagation()">
         <i class="ti ti-logout" aria-hidden="true"></i>
       </a>
     </div>
@@ -129,7 +135,7 @@ $roleLabel = $roleLabels[$user['role']] ?? $user['role'];
       <span class="notif-dot"></span>
     </button>
 
-    <div class="avatar" style="cursor:pointer" onclick="window.location='/profil.php'" title="Mon profil">
+    <div class="avatar" style="cursor:pointer" onclick="window.location=appUrl('/profil.php')" title="Mon profil">
       <?= $initiale ?>
     </div>
   </div>

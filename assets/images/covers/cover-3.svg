@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Couverture cours">
+  <defs>
+    <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#059669"/>
+      <stop offset="100%" style="stop-color:#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g3)"/>
+  <circle cx="650" cy="225" r="100" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="3"/>
+  <path d="M610 225 L640 255 L690 195" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="40" y="200" fill="#fff" font-family="Inter,Arial,sans-serif" font-size="42" font-weight="700">Réussir</text>
+  <text x="40" y="250" fill="rgba(255,255,255,0.85)" font-family="Inter,Arial,sans-serif" font-size="22">Valider vos objectifs</text>
+</svg>
